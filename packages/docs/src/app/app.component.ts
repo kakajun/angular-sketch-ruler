@@ -12,7 +12,22 @@ import { DomSanitizer, type SafeHtml } from '@angular/platform-browser'
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router'
 import { ThemeService } from './theme.service'
 
-type RoutePath = 'basic' | 'comprehensive' | 'self-handle' | 'multi-instance'
+type RoutePath =
+  | 'basic'
+  | 'basic2'
+  | 'comprehensive'
+  | 'customizeButtons'
+  | 'moveble'
+  | 'selecto'
+  | 'inputTest'
+  | 'bigscreen'
+  | '8k'
+  | 'sketch-ruler'
+  | 'multi-instance'
+  | 'flow-editor'
+  | 'whiteboard'
+  | 'topology'
+  | 'org-chart'
 type Lang = 'zh' | 'en'
 
 interface NavItem {
@@ -23,16 +38,38 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { path: 'basic', zh: '基础示例', en: 'Basic Example' },
+  { path: 'basic2', zh: '基础示例2', en: 'Basic Example2' },
   { path: 'comprehensive', zh: '综合', en: 'comprehensive' },
-  { path: 'self-handle', zh: '自定义按键', en: 'customizeButtons' },
-  { path: 'multi-instance', zh: '多实例', en: 'Multi Instance' }
+  { path: 'customizeButtons', zh: '自定义按键', en: 'customizeButtons' },
+  { path: 'moveble', zh: 'moveble插件结合', en: 'moveble combination' },
+  { path: 'selecto', zh: 'Selecto测试', en: 'Selecto test' },
+  { path: 'inputTest', zh: '输入框测试', en: 'inputTest' },
+  { path: 'bigscreen', zh: '大屏辅助', en: 'bigscreen' },
+  { path: '8k', zh: '8K画面测试', en: '8k' },
+  { path: 'sketch-ruler', zh: '8K画板', en: '8K sketch-ruler' },
+  { path: 'multi-instance', zh: '多实例', en: 'Multi Instance' },
+  { path: 'flow-editor', zh: '流程编辑', en: 'Flow Editor' },
+  { path: 'whiteboard', zh: '无限白板', en: 'Whiteboard' },
+  { path: 'topology', zh: '拓扑图', en: 'Topology' },
+  { path: 'org-chart', zh: '组织架构图', en: 'Org Chart' }
 ]
 
 const SOURCE_FILES: Record<RoutePath, string> = {
   basic: 'basic.component.ts',
+  basic2: 'basic2.component.ts',
   comprehensive: 'comprehensive.component.ts',
-  'self-handle': 'self-handle.component.ts',
-  'multi-instance': 'multi-instance.component.ts'
+  customizeButtons: 'self-handle.component.ts',
+  moveble: 'moveble.component.ts',
+  selecto: 'selecto.component.ts',
+  inputTest: 'input-test.component.ts',
+  bigscreen: 'bigscreen.component.ts',
+  '8k': 'eight-k.component.ts',
+  'sketch-ruler': 'eight-k-sketch-ruler.component.ts',
+  'multi-instance': 'multi-instance.component.ts',
+  'flow-editor': 'flow-editor.component.ts',
+  whiteboard: 'whiteboard.component.ts',
+  topology: 'topology.component.ts',
+  'org-chart': 'org-chart.component.ts'
 }
 
 const I18N: Record<Lang, { code: string; copy: string; copied: string; copyFail: string }> = {

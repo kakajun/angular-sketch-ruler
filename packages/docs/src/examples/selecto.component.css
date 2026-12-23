@@ -1,0 +1,61 @@
+.moveable {
+  display: flex;
+  flex-direction: column;
+}
+
+.app {
+  position: relative;
+  height: 1000px;
+  padding: 10px 20px;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.container {
+  max-width: 800px;
+}
+
+h1,
+.description {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.cube {
+  display: inline-block;
+  border-radius: 5px;
+  width: 40px;
+  height: 40px;
+  margin: 4px;
+  background: #4af;
+  --color: #4af;
+  line-height: 40px;
+}
+
+.elements {
+  position: relative;
+  margin-top: 40px;
+  border: 2px solid #eee;
+}
+
+.selecto-area {
+  padding: 20px;
+}
+
+.cube.selected {
+  color: #fff;
+  background: var(--color);
+  outline: 2px solid #409eff;
+  outline-offset: 1px;
+}
+
+.selecto-band {
+  position: absolute;
+  border: 1px solid #1890ff;
+  background: rgba(24, 144, 255, 0.15);
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 10;
+}
