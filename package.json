@@ -1,0 +1,59 @@
+{
+  "name": "root",
+  "version": "3.3.1",
+  "author": "kakajun <253495832@qq.com>",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "ng": "ng",
+    "dev": "pnpm build && pnpm --filter ./packages/docs dev",
+    "d": "pnpm --filter ./packages/docs dev",
+    "build": "ng build sketch-ruler",
+    "build:demo": "pnpm build && pnpm --filter ./packages/docs build",
+    "test": "ng test sketch-ruler --watch=false",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint:check": "oxlint",
+    "lint": "oxlint --fix",
+    "changelog": "pnpm --filter ./packages/sketch-ruler changelog",
+    "release": "node ./scripts/release.js"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/compiler-cli": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@sketch-ruler/canvas": "^3.3.1",
+    "@sketch-ruler/core": "^3.3.1",
+    "chalk": "5.6.2",
+    "conventional-changelog": "^7.2.0",
+    "conventional-changelog-cli": "^5.0.0",
+    "enquirer": "^2.4.1",
+    "jsdom": "^31.0.0",
+    "ng-packagr": "^22.3.0",
+    "oxfmt": "^0.50.0",
+    "oxlint": "^1.65.0",
+    "rxjs": "~7.8.0",
+    "semver": "^7.8.0",
+    "tslib": "^2.3.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.0"
+  },
+  "keywords": [
+    "angular",
+    "ruler",
+    "sketch",
+    "sketch-ruler",
+    "angular-sketch-ruler",
+    "room",
+    "panzoom"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  }
+}

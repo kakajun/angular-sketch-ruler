@@ -1,0 +1,139 @@
+.sketch-ruler {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.sketch-ruler-toolbar:empty {
+  display: none;
+}
+
+.sketch-ruler .canvasedit {
+  transform-origin: 0 0;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.sketch-ruler .canvasedit-parent {
+  position: absolute;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.sketch-ruler .corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: auto;
+  cursor: pointer;
+  box-sizing: content-box;
+  transition: all 0.2s ease-in-out;
+  background-size: contain;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+.sketch-ruler .default,
+.sketch-ruler .defaultCursor {
+  cursor: default !important;
+}
+
+.sketch-ruler .grab,
+.sketch-ruler .grabCursor {
+  cursor: grab !important;
+}
+
+.sketch-ruler .grabbing,
+.sketch-ruler .grabbingCursor {
+  cursor: grabbing !important;
+}
+
+.h-container,
+.v-container {
+  position: absolute;
+}
+
+.h-container {
+  top: 0;
+}
+
+.v-container {
+  left: 0;
+}
+
+.lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.line {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.h-container .line::before,
+.h-container .line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 4px;
+}
+
+.h-container .line::before {
+  top: -4px;
+}
+
+.h-container .line::after {
+  bottom: -4px;
+}
+
+.v-container .line::before,
+.v-container .line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 4px;
+}
+
+.v-container .line::before {
+  left: -4px;
+}
+
+.v-container .line::after {
+  right: -4px;
+}
+
+.preview-line {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.line-label,
+.preview-label {
+  position: absolute;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: scale(0.83);
+}
+
+.h-container .line-label,
+.h-container .preview-label {
+  top: 14px;
+  left: 24px;
+}
+
+.v-container .line-label,
+.v-container .preview-label {
+  top: 24px;
+  left: 10px;
+}

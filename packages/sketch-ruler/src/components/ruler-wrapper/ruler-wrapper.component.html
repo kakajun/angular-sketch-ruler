@@ -1,0 +1,36 @@
+<div [class]="containerClass()">
+  <canvas
+    #rulerCanvas
+    class="ruler"
+    [style]="rulerStyle()"
+    (mousedown)="handlePointerDown($event)"
+  ></canvas>
+  @if (isCreatingLine()) {
+    <div class="preview-line" [style]="previewStyle()">
+      <span class="preview-label" [style.color]="palette().hoverColor">{{ previewLabel() }}</span>
+    </div>
+  }
+  @if (showReferLine()) {
+    <div class="lines">
+      @for (line of lines(); track line.id) {
+        <sr-ruler-line
+          [line]="line"
+          [scale]="scale()"
+          [offset]="vertical() ? offset().x : offset().y"
+          [palette]="palette()"
+          [vertical]="vertical()"
+          [canvasWidth]="canvasWidth()"
+          [canvasHeight]="canvasHeight()"
+          [width]="width()"
+          [height]="height()"
+          [thick]="thick()"
+          [lockLine]="lockLine()"
+          [deleteLabel]="deleteLabel()"
+          [isInScale]="isInScale()"
+          (update)="updateLine.emit($event)"
+          (delete)="deleteLine.emit($event)"
+        />
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,18 @@
+{
+  "name": "root-doc",
+  "version": "3.3.1",
+  "author": "kakajun <253495832@qq.com>",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "sync:examples": "node ./scripts/sync-examples.js",
+    "dev": "node ./scripts/sync-examples.js && ng serve docs --host 0.0.0.0 --port 5274",
+    "build": "node ./scripts/sync-examples.js && ng build docs",
+    "preview": "node ./scripts/sync-examples.js && ng serve docs --host 0.0.0.0 --port 5274"
+  },
+  "dependencies": {
+    "@sketch-ruler/canvas": "^3.3.1",
+    "@sketch-ruler/core": "^3.3.1",
+    "angular-sketch-ruler": "workspace:*"
+  }
+}

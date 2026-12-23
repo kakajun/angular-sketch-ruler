@@ -1,0 +1,45 @@
+{
+  "name": "angular-sketch-ruler",
+  "version": "3.3.1",
+  "author": "kakajun <253495832@qq.com>",
+  "license": "MIT",
+  "private": false,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kakajun/angular-sketch-ruler"
+  },
+  "homepage": "https://kakajun.github.io/angular-sketch-ruler",
+  "keywords": [
+    "angular",
+    "ruler",
+    "sketch",
+    "sketch-ruler",
+    "angular-sketch-ruler",
+    "room",
+    "panzoom"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "default": "./src/public-api.ts"
+    }
+  },
+  "scripts": {
+    "build": "ng build sketch-ruler",
+    "test": "ng test sketch-ruler --watch=false",
+    "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s -r 0"
+  },
+  "dependencies": {
+    "@sketch-ruler/canvas": "^3.3.1",
+    "@sketch-ruler/core": "^3.3.1"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=19.0.0",
+    "@angular/core": ">=19.0.0"
+  },
+  "devDependencies": {
+    "ng-packagr": "^22.3.0",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,122 @@
+<div class="es-app">
+  <header class="es-header">
+    <h1 class="es-logo">
+      <img class="es-logo-img" src="logo.png" alt="angular-sketch-ruler" />
+      <a routerLink="/"><span>angular-sketch-ruler</span></a>
+    </h1>
+
+    <div class="es-navbar">
+      <a
+        class="es-header-link"
+        [class.light]="!theme.isDark()"
+        [class.dark]="theme.isDark()"
+        href="#"
+        (click)="toggleTheme($event)"
+      >
+        <img
+          [src]="theme.isDark() ? 'assets/icons/dark-theme.svg' : 'assets/icons/light-theme.svg'"
+          alt="theme"
+        />
+      </a>
+
+      <a
+        class="es-header-link"
+        href="https://github.com/kakajun/angular-sketch-ruler"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <img
+          [src]="theme.isDark() ? 'assets/icons/dark-github.svg' : 'assets/icons/light-github.svg'"
+          alt="github"
+        />
+      </a>
+
+      <div class="es-header-lang-wrap" #langWrap>
+        <a class="es-header-lang" href="#" (click)="toggleLangMenu($event)">
+          {{ currentLan() }}
+          <svg
+            class="es-header-arrow"
+            viewBox="0 0 1024 1024"
+            width="12"
+            height="12"
+            fill="currentColor"
+          >
+            <path d="M512 684.5 172 344.5l42.4-42.4L512 599.7l297.6-297.6 42.4 42.4z" />
+          </svg>
+        </a>
+        @if (langOpen()) {
+          <div class="es-lang-menu">
+            <div class="es-lang-item" [class.active]="lang() === 'zh'" (click)="selectLang('zh')">
+              中文
+            </div>
+            <div class="es-lang-item" [class.active]="lang() === 'en'" (click)="selectLang('en')">
+              English
+            </div>
+          </div>
+        }
+      </div>
+
+      <a class="es-header-cube" href="#" (click)="openCode($event)">{{ t().code }}</a>
+    </div>
+  </header>
+
+  <div class="es-main">
+    <aside class="es-layout-aside">
+      <div class="es-sidebar">
+        @for (item of navItems; track item.path) {
+          <a class="es-sidebar-item" [class.active]="isActive(item)" [routerLink]="item.path">
+            {{ labelOf(item) }}
+          </a>
+        }
+      </div>
+    </aside>
+
+    <div class="es-content">
+      <router-outlet />
+    </div>
+  </div>
+
+  @if (showCode()) {
+    <div class="es-drawer-mask" (click)="closeCode()">
+      <div class="es-drawer" (click)="$event.stopPropagation()">
+        <div class="es-drawer-header">
+          <button class="es-drawer-close" type="button" (click)="closeCode()">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <span class="es-drawer-title">{{ t().code }}</span>
+        </div>
+        <div class="es-drawer-body">
+          <div class="es-drawer-tools">
+            <button class="es-copy-btn" type="button" [title]="t().copy" (click)="copyCode()">
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+              </svg>
+            </button>
+          </div>
+          <pre class="es-code-pre"><code [innerHTML]="codeHtml()"></code></pre>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (message()) {
+    <div class="es-message">{{ message() }}</div>
+  }
+</div>

@@ -1,0 +1,10 @@
+packages:
+  - 'packages/*'
+allowBuilds:
+  esbuild: true
+  '@parcel/watcher': true
+  lmdb: true
+  msgpackr-extract: true
+minimumReleaseAgeExclude:
+  - '@sketch-ruler/canvas@3.3.1'
+  - '@sketch-ruler/core@3.3.1'

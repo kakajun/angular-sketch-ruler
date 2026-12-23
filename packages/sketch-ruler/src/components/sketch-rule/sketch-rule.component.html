@@ -1,0 +1,58 @@
+<div class="sketch-ruler" (wheel)="handleRootWheel($event)">
+  <div class="sketch-ruler-toolbar">
+    <ng-content select="[slot=toolbar]" />
+  </div>
+  <div [class]="'canvasedit-parent ' + cursorClass()" [style]="rectStyle()">
+    <div #canvasEdit [class]="'canvasedit ' + cursorClass()" [style]="canvasStyle()">
+      <ng-content />
+    </div>
+  </div>
+
+  @if (showRuler()) {
+    <sr-ruler-wrapper
+      [vertical]="false"
+      [width]="widthInput()"
+      [height]="thickInput()"
+      [thick]="thickInput()"
+      [scale]="scale()"
+      [offset]="offset()"
+      [lines]="horizontalLines()"
+      [palette]="palette()"
+      [showReferLine]="showReferLine()"
+      [shadowStart]="shadowInput().x"
+      [shadowLength]="shadowInput().width"
+      [canvasSize]="canvasWidthInput()"
+      [showMinorTicks]="showMinorTicksInput()"
+      [canvasWidth]="canvasWidthInput()"
+      [canvasHeight]="canvasHeightInput()"
+      [deleteLabel]="deleteLabelInput()"
+      [lockLine]="lockLineInput()"
+      (addLine)="handleAddLine($event)"
+      (updateLine)="handleUpdateLine($event.id, $event.position)"
+      (deleteLine)="handleDeleteLine($event)"
+    />
+    <sr-ruler-wrapper
+      [vertical]="true"
+      [width]="thickInput()"
+      [height]="heightInput()"
+      [thick]="thickInput()"
+      [scale]="scale()"
+      [offset]="offset()"
+      [lines]="verticalLines()"
+      [palette]="palette()"
+      [showReferLine]="showReferLine()"
+      [shadowStart]="shadowInput().y"
+      [shadowLength]="shadowInput().height"
+      [canvasSize]="canvasHeightInput()"
+      [showMinorTicks]="showMinorTicksInput()"
+      [canvasWidth]="canvasWidthInput()"
+      [canvasHeight]="canvasHeightInput()"
+      [deleteLabel]="deleteLabelInput()"
+      [lockLine]="lockLineInput()"
+      (addLine)="handleAddLine($event)"
+      (updateLine)="handleUpdateLine($event.id, $event.position)"
+      (deleteLine)="handleDeleteLine($event)"
+    />
+    <a class="corner" [style]="cornerStyle()" (click)="handleCornerClick()"></a>
+  }
+</div>
