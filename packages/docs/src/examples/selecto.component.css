@@ -59,3 +59,11 @@ h1,
   pointer-events: none;
   z-index: 10;
 }
+
+.selecto-moveable-box {
+  position: absolute;
+  border: 1px solid #4af;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 5;
+}

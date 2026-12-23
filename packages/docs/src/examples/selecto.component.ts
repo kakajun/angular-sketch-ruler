@@ -74,18 +74,24 @@ type DragState =
             class="selecto-page"
             [style.width.px]="canvasWidth"
             [style.height.px]="canvasHeight"
+            (mousedown)="onElementsMouseDown($event)"
           >
             <div class="container">
-              <div
-                #elements
-                class="elements selecto-area"
-                (mousedown)="onElementsMouseDown($event)"
-              >
+              <div #elements class="elements selecto-area">
                 @for (cube of cubes(); track cube.id) {
                   <div
                     [class]="'cube target' + (cube.selected ? ' selected' : '')"
                     [attr.data-id]="cube.id"
                     [style.transform]="'translate(' + cube.dx + 'px, ' + cube.dy + 'px)'"
+                  ></div>
+                }
+                @if (selectionBox(); as box) {
+                  <div
+                    class="selecto-moveable-box"
+                    [style.left.px]="box.left"
+                    [style.top.px]="box.top"
+                    [style.width.px]="box.width"
+                    [style.height.px]="box.height"
                   ></div>
                 }
                 @if (band(); as b) {
@@ -120,6 +126,7 @@ export class SelectoComponent {
     Array.from({ length: 30 }, (_, i) => ({ id: i, dx: 0, dy: 0, selected: false }))
   )
   readonly band = signal<BandRect | null>(null)
+  readonly selectionBox = signal<BandRect | null>(null)
 
   private readonly ruler = viewChild<SketchRuleComponent>('ruler')
   private readonly elementsRef = viewChild<ElementRef<HTMLElement>>('elements')
@@ -138,14 +145,15 @@ export class SelectoComponent {
     if (target) {
       const id = Number(target.getAttribute('data-id'))
       const add = event.shiftKey
-      this.cubes.update((list) =>
-        list.map((cube) => {
-          if (add) {
-            return cube.id === id ? { ...cube, selected: !cube.selected } : cube
-          }
-          return { ...cube, selected: cube.id === id }
-        })
-      )
+      const isSelected = this.cubes().find((cube) => cube.id === id)?.selected ?? false
+      if (add) {
+        this.cubes.update((list) =>
+          list.map((cube) => (cube.id === id ? { ...cube, selected: !cube.selected } : cube))
+        )
+      } else if (!isSelected) {
+        this.cubes.update((list) => list.map((cube) => ({ ...cube, selected: cube.id === id })))
+      }
+      this.updateSelectionBox()
       const items = this.cubes()
         .filter((cube) => cube.selected)
         .map((cube) => ({ id: cube.id, dx: cube.dx, dy: cube.dy }))
@@ -163,6 +171,15 @@ export class SelectoComponent {
 
     const baseLeft = rect.left
     const baseTop = rect.top
+    const initialSelected = this.cubes()
+      .filter((cube) => cube.selected)
+      .map((cube) => cube.id)
+    if (!event.shiftKey) {
+      this.cubes.update((list) =>
+        list.map((cube) => (cube.selected ? { ...cube, selected: false } : cube))
+      )
+      this.updateSelectionBox()
+    }
     this.dragState = {
       type: 'band',
       startClientX: event.clientX,
@@ -171,9 +188,7 @@ export class SelectoComponent {
       baseLeft,
       baseTop,
       additive: event.shiftKey,
-      initialSelected: this.cubes()
-        .filter((cube) => cube.selected)
-        .map((cube) => cube.id)
+      initialSelected: event.shiftKey ? initialSelected : []
     }
     this.band.set({ left: 0, top: 0, width: 0, height: 0 })
   }
@@ -192,6 +207,7 @@ export class SelectoComponent {
           return item ? { ...cube, dx: item.dx + deltaX, dy: item.dy + deltaY } : cube
         })
       )
+      this.updateSelectionBox()
       return
     }
     const el = this.elementsRef()?.nativeElement
@@ -222,6 +238,7 @@ export class SelectoComponent {
     if (!el || !bandRect || bandRect.width < 3 || bandRect.height < 3) {
       if (!drag.additive) {
         this.cubes.update((list) => list.map((cube) => ({ ...cube, selected: false })))
+        this.updateSelectionBox()
       }
       return
     }
@@ -246,6 +263,39 @@ export class SelectoComponent {
         return { ...cube, selected: drag.additive ? base.has(cube.id) : false }
       })
     )
+    this.updateSelectionBox()
+  }
+
+  private updateSelectionBox(): void {
+    const el = this.elementsRef()?.nativeElement
+    const selected = this.cubes().filter((cube) => cube.selected)
+    if (!el || selected.length === 0) {
+      this.selectionBox.set(null)
+      return
+    }
+    const nodes = new Map<number, HTMLElement>()
+    el.querySelectorAll<HTMLElement>('.cube').forEach((node) => {
+      nodes.set(Number(node.getAttribute('data-id')), node)
+    })
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+    for (const cube of selected) {
+      const node = nodes.get(cube.id)
+      if (!node) continue
+      const left = node.offsetLeft + cube.dx
+      const top = node.offsetTop + cube.dy
+      minX = Math.min(minX, left)
+      minY = Math.min(minY, top)
+      maxX = Math.max(maxX, left + node.offsetWidth)
+      maxY = Math.max(maxY, top + node.offsetHeight)
+    }
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+      this.selectionBox.set(null)
+      return
+    }
+    this.selectionBox.set({ left: minX, top: minY, width: maxX - minX, height: maxY - minY })
   }
 
   private bandScreenRect: { left: number; top: number; width: number; height: number } | null = null
