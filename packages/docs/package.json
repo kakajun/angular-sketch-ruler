@@ -11,8 +11,8 @@
     "preview": "node ./scripts/sync-examples.js && ng serve docs --host 0.0.0.0 --port 5274"
   },
   "dependencies": {
-    "@sketch-ruler/canvas": "^3.3.1",
-    "@sketch-ruler/core": "^3.3.1",
+    "@sketch-ruler/canvas": "^3.3.2",
+    "@sketch-ruler/core": "^3.3.2",
     "angular-sketch-ruler": "workspace:*"
   }
 }
