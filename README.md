@@ -230,6 +230,57 @@ export class AppComponent {
 
 > 说明：外部直接修改 `[scale]`（或调用 `setTransform` / `panBy`）不会触发 `beforeZoom` / `beforePan`。详见 `packages/sketch-ruler/AGENTS.md`。
 
+#### 插件 AI+ 工具能力
+
+插件除生命周期钩子外，还可以声明 `description`、`ai` 与 `tools`，把能力以带 JSON Schema 的工具形式暴露给 AI Agent / MCP 桥接层。组件实例提供 `getPluginManifests()` / `getAITools()` / `invokeTool(name, args?)` / `getAIContext()`。
+
+```ts
+import {
+  SketchRuleComponent,
+  createCoreToolsPlugin,
+  defineTool
+} from 'angular-sketch-ruler'
+import type { SketchRulerPlugin } from 'angular-sketch-ruler'
+
+const plugins: SketchRulerPlugin[] = [
+  // 内置标尺控制工具：ruler.get_state / zoom_by / zoom_to / pan_by /
+  // set_transform / add_guide_line / update_guide_line / remove_guide_line
+  createCoreToolsPlugin(),
+  {
+    name: 'demo-tools',
+    description: '演示自定义 AI 工具',
+    ai: { whenToUse: '当用户需要在指定位置创建参考线时' },
+    tools: [
+      defineTool<{ orientation: 'h' | 'v'; position: number }>({
+        name: 'pin_guide',
+        description: '在指定位置创建一条参考线',
+        parameters: {
+          type: 'object',
+          properties: {
+            orientation: { type: 'string', enum: ['h', 'v'] },
+            position: { type: 'number' }
+          },
+          required: ['orientation', 'position'],
+          additionalProperties: false
+        },
+        handler: (args, ctx) => ctx.api.addLine?.({ ...args, visible: true, locked: false })
+      })
+    ]
+  }
+]
+
+// 通过 viewChild(SketchRuleComponent) 或模板引用获取组件实例
+const context = ruler.getAIContext() // { plugins, tools, state }
+const tools = ruler.getAITools() // AIToolDescriptor[]，可映射到 function calling / MCP
+const result = await ruler.invokeTool('demo-tools.pin_guide', {
+  orientation: 'v',
+  position: 200
+})
+// => { ok: true, tool: 'demo-tools.pin_guide', plugin: 'demo-tools', data: ... }
+```
+
+失败结果形如 `{ ok: false, error: { code, message, issues? } }`，`code` 取值：`TOOL_NOT_FOUND` / `AMBIGUOUS_TOOL` / `INVALID_ARGUMENTS` / `API_NOT_READY` / `HANDLER_ERROR`。
+
 ### 组合式函数（Signals）
 
 如果你需要更底层的控制能力，可以直接使用提供的组合式函数：
@@ -337,6 +388,10 @@ export class CanvasOverlayComponent {
 | `panBy(dx, dy)` | 相对平移 |
 | `toggleReferLine()` | 切换参考线显隐 |
 | `handleAddLine(line)` / `handleUpdateLine(id, pos)` / `handleDeleteLine(id)` | 参考线 CRUD（会触发插件钩子并发射 `linesChange`） |
+| `getPluginManifests()` | 获取插件清单（含 AI 元信息、钩子、工具与渲染器） |
+| `getAITools()` | 获取带 JSON Schema 的 AI 工具描述列表 |
+| `invokeTool(name, args?)` | 调用插件工具，返回 `PluginToolResult` |
+| `getAIContext()` | 获取 AI 上下文 `{ plugins, tools, state }` |
 | `getPalette()` | 读取合并默认值后的调色板 |
 
 ### Palette

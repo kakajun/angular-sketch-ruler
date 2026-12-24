@@ -59,7 +59,21 @@ export type {
   OnLineMoveContext,
   TickInfo,
   LabelInfo,
-  RenderConfig
+  RenderConfig,
+  PluginStateSnapshot,
+  JSONSchemaType,
+  JSONSchema,
+  PluginToolExample,
+  PluginToolContext,
+  PluginToolDefinition,
+  PluginAIMetadata,
+  AIToolDescriptor,
+  PluginManifest,
+  PluginToolErrorCode,
+  PluginToolValidationIssue,
+  PluginToolError,
+  PluginToolResult,
+  PluginAIContext
 } from '@sketch-ruler/core'
 
 // 核心 API 重新导出（保持与 Vue / React 版本对齐）
@@ -110,7 +124,12 @@ export type {
 } from './composables'
 
 // 插件
-export { definePlugin } from './plugins'
+export {
+  definePlugin,
+  defineTool,
+  createCoreToolsPlugin,
+  CORE_TOOLS_PLUGIN_NAME
+} from './plugins'
 
 // 上下文注入令牌
 export { RULER_CONTEXT } from './state/ruler-context'

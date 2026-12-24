@@ -30,7 +30,11 @@ import {
   type GuideLine,
   type RulerPalette,
   type ZoomMode,
-  type SnapConfig
+  type SnapConfig,
+  type AIToolDescriptor,
+  type PluginAIContext,
+  type PluginManifest,
+  type PluginToolResult
 } from '@sketch-ruler/core'
 import { InputManager } from '@sketch-ruler/canvas'
 import {
@@ -401,7 +405,10 @@ export class SketchRuleComponent implements OnInit, SketchRulerContext {
       zoomBy: (dScale, originX, originY) => tf.zoomBy(dScale, originX, originY),
       zoomTo: (scale, originX, originY) => tf.zoomTo(scale, originX, originY),
       panBy: (dx, dy) => tf.panBy(dx, dy),
-      setTransform: (t) => tf.setTransform(t)
+      setTransform: (t) => tf.setTransform(t),
+      addLine: (line) => this.handleAddLine(line),
+      updateLine: (id, position) => this.handleUpdateLine(id, position),
+      removeLine: (id) => this.handleDeleteLine(id)
     })
 
     const plugins = this.pluginsInput()
@@ -431,25 +438,28 @@ export class SketchRuleComponent implements OnInit, SketchRulerContext {
   }
 
   // === 参考线操作 ===
-  handleAddLine(line: Omit<GuideLine, 'id'>): void {
+  handleAddLine(line: Omit<GuideLine, 'id'>): GuideLine {
     const newLine: GuideLine = { ...line, id: generateLineId() }
     const next = [...this.guideLines(), newLine]
     this.guideLines.set(next)
     this.pluginManager.onLineCreate({ line: newLine })
     this.linesChange.emit(exportLines(next))
+    return newLine
   }
 
-  handleUpdateLine(id: string, position: number): void {
+  handleUpdateLine(id: string, position: number): GuideLine | undefined {
     const line = this.guideLines().find((l) => l.id === id)
-    if (!line) return
+    if (!line) return undefined
     const from = line.position
-    const next = this.guideLines().map((l) => (l.id === id ? { ...l, position } : l))
+    const updated: GuideLine = { ...line, position }
+    const next = this.guideLines().map((l) => (l.id === id ? updated : l))
     this.guideLines.set(next)
-    this.pluginManager.onLineMove({ line: { ...line, position }, from, to: position })
+    this.pluginManager.onLineMove({ line: updated, from, to: position })
     this.linesChange.emit(exportLines(next))
+    return updated
   }
 
-  handleDeleteLine(id: string): void {
+  handleDeleteLine(id: string): GuideLine | undefined {
     const line = this.guideLines().find((l) => l.id === id)
     const next = this.guideLines().filter((l) => l.id !== id)
     this.guideLines.set(next)
@@ -457,6 +467,7 @@ export class SketchRuleComponent implements OnInit, SketchRulerContext {
       this.pluginManager.onLineDelete({ line })
     }
     this.linesChange.emit(exportLines(next))
+    return line
   }
 
   handleCornerClick(): void {
@@ -540,6 +551,23 @@ export class SketchRuleComponent implements OnInit, SketchRulerContext {
       () => preset,
       (cx, cy) => this.transformState()?.zoomTo(preset, cx, cy)
     )
+  }
+
+  // === 插件 AI+ 能力：供外部 AI Agent / MCP 桥接层发现与调用插件工具 ===
+  getPluginManifests(): PluginManifest[] {
+    return this.pluginManager.getPluginManifests()
+  }
+
+  getAITools(): AIToolDescriptor[] {
+    return this.pluginManager.getAITools()
+  }
+
+  invokeTool(name: string, args: Record<string, unknown> = {}): Promise<PluginToolResult> {
+    return this.pluginManager.invokeTool(name, args)
+  }
+
+  getAIContext(): PluginAIContext {
+    return this.pluginManager.getAIContext()
   }
 
   /** 读取当前调色板（兼容 RulerPalette 类型使用） */

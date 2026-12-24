@@ -1,6 +1,8 @@
 # angular-sketch-ruler 插件系统指南
 
 > 本文件面向 AI Coding Agent，说明 `angular-sketch-ruler` 的插件系统架构、开发约定与使用方式。
+>
+> 本包仅发布构建产物与文档，源码未随包提供；需要查看源码请前往 https://github.com/kakajun/angular-sketch-ruler
 
 ---
 
@@ -94,7 +96,10 @@ Angular 层在 `SketchRuleComponent` 内做三件事：
      zoomBy: (dScale, originX, originY) => tf.zoomBy(dScale, originX, originY),
      zoomTo: (scale, originX, originY) => tf.zoomTo(scale, originX, originY),
      panBy: (dx, dy) => tf.panBy(dx, dy),
-     setTransform: (t) => tf.setTransform(t)
+     setTransform: (t) => tf.setTransform(t),
+     addLine: (line) => this.handleAddLine(line),
+     updateLine: (id, position) => this.handleUpdateLine(id, position),
+     removeLine: (id) => this.handleDeleteLine(id)
    })
    ```
 
@@ -104,7 +109,7 @@ Angular 层在 `SketchRuleComponent` 内做三件事：
 
 ## 插件类型定义
 
-全部来自 `@sketch-ruler/core`，Angular 层通过 `src/plugins/index.ts` 与 `src/public-api.ts` 重导出：
+全部来自 `@sketch-ruler/core`，Angular 层负责重导出：
 
 ```ts
 // 从 angular-sketch-ruler 导入（推荐）
@@ -185,10 +190,78 @@ interface PluginApi {
   panBy: (dx: number, dy: number) => void
   /** 直接设置变换 */
   setTransform: (t: { scale?: number; x?: number; y?: number }) => void
+  /** 可选：新增参考线（Angular 层已桥接 handleAddLine） */
+  addLine?: (line: Omit<GuideLine, 'id'>) => GuideLine | void
+  /** 可选：移动参考线（Angular 层已桥接 handleUpdateLine） */
+  updateLine?: (id: string, position: number) => GuideLine | void
+  /** 可选：删除参考线（Angular 层已桥接 handleDeleteLine） */
+  removeLine?: (id: string) => GuideLine | void
 }
 ```
 
-> 注意：`PluginApi` 的方法直接操作底层 `TransformEngine`。由于 `useCanvasTransform` 订阅了 `engine.onUpdate`，变换状态变化会同步到 Angular signals，进而触发界面更新与 `scaleChange` / `zoomChange` 输出；但这些操作不再经过 `beforeZoom` / `beforePan`，也不会触发对应钩子。
+> 注意：`PluginApi` 的方法直接操作底层 `TransformEngine`。由于 `useCanvasTransform` 订阅了 `engine.onUpdate`，变换状态变化会同步到 Angular signals，进而触发界面更新与 `scaleChange` / `zoomChange` 输出；但这些操作不再经过 `beforeZoom` / `beforePan`，也不会触发对应钩子。`addLine` / `updateLine` / `removeLine` 会更新 Angular signals 并触发 `onLineCreate` / `onLineMove` / `onLineDelete` 与 `linesChange`。
+
+---
+
+## 插件 AI+ 工具协议
+
+> 约定：所有插件（内置或业务自定义）都应声明 `description`，并尽可能提供 `ai` 元信息与 `tools`，使能力可被 AI 发现与调用。
+
+插件可声明 `description`、`ai`、`tools`，工具通过 `defineTool` 定义并带参数 JSON Schema；对外以 `插件名.工具名` 限定名调用（唯一的不限定名也可解析）。调用前做参数校验，失败/异常统一返回 `PluginToolResult`，不向调用方抛错。
+
+### 组件实例 AI 方法
+
+| 方法 | 说明 |
+| --- | --- |
+| `getPluginManifests()` | 获取插件清单（`description` / `ai` / `hooks` / `renderer` / `tools`） |
+| `getAITools()` | 获取带 JSON Schema 的 `AIToolDescriptor[]`，可映射到 function calling / MCP |
+| `invokeTool(name, args?)` | 调用插件工具，返回 `{ ok: true, data }` 或 `{ ok: false, error: { code, message, issues? } }` |
+| `getAIContext()` | 获取 `{ plugins, tools, state }` 完整 AI 上下文 |
+
+```ts
+import {
+  SketchRuleComponent,
+  createCoreToolsPlugin,
+  defineTool,
+  type SketchRulerPlugin
+} from 'angular-sketch-ruler'
+
+const plugins: SketchRulerPlugin[] = [
+  // 内置 ruler.* 工具：get_state / zoom_by / zoom_to / pan_by / set_transform /
+  // add_guide_line / update_guide_line / remove_guide_line
+  createCoreToolsPlugin(),
+  {
+    name: 'demo-tools',
+    description: '演示自定义 AI 工具',
+    ai: { whenToUse: '当用户需要在指定位置创建参考线时' },
+    tools: [
+      defineTool<{ orientation: 'h' | 'v'; position: number }>({
+        name: 'pin_guide',
+        description: '在指定位置创建一条参考线',
+        parameters: {
+          type: 'object',
+          properties: {
+            orientation: { type: 'string', enum: ['h', 'v'] },
+            position: { type: 'number' }
+          },
+          required: ['orientation', 'position'],
+          additionalProperties: false
+        },
+        handler: (args, ctx) => ctx.api.addLine?.({ ...args, visible: true, locked: false })
+      })
+    ]
+  }
+]
+
+const context = comp.getAIContext()
+const tools = comp.getAITools()
+const result = await comp.invokeTool('demo-tools.pin_guide', {
+  orientation: 'v',
+  position: 200
+})
+```
+
+错误码：`TOOL_NOT_FOUND` / `AMBIGUOUS_TOOL` / `INVALID_ARGUMENTS` / `API_NOT_READY` / `HANDLER_ERROR`。
 
 ---
 
@@ -197,7 +270,6 @@ interface PluginApi {
 Angular 层提供带类型推断的工厂函数包装器：
 
 ```ts
-// src/plugins/index.ts
 export function definePlugin<TOptions = void>(
   factory: (options: TOptions) => SketchRulerPlugin
 ): (options: TOptions) => SketchRulerPlugin
@@ -313,18 +385,6 @@ export const rendererPlugin = definePlugin(() => ({
 
 ---
 
-## 文件位置
-
-| 文件 | 说明 |
-| --- | --- |
-| `src/plugins/index.ts` | `definePlugin` 辅助函数 + 核心类型重导出 |
-| `src/public-api.ts` | 包入口：导出 `definePlugin`、`PluginManager`、各类型 |
-| `src/types.ts` | `SketchRulerProps` 中声明 `plugins?: SketchRulerPlugin[]` |
-| `src/components/sketch-rule/sketch-rule.component.ts` | `PluginManager` 实例创建、插件注册、钩子调用、Interceptor 桥接 |
-
----
-
 ## 相关外部文档
 
-- `@sketch-ruler/core` 的插件系统实现：`packages/sketch-ruler/node_modules/@sketch-ruler/core/src/plugins/plugin-manager.ts`
-- `@sketch-ruler/core` 的类型定义：`packages/sketch-ruler/node_modules/@sketch-ruler/core/src/types/index.ts`
+- `@sketch-ruler/core` 的插件系统实现与类型定义不在 npm 包内提供源码（其包仅发布 `lib` 与 `AGENTS.md`）；需要查看源码请前往 https://github.com/kakajun/vue3-sketch-ruler
