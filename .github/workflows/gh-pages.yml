@@ -37,5 +37,5 @@ jobs:
       - name: Deploy 🚀
         uses: peaceiris/actions-gh-pages@v4
         with:
-          publish_dir: ./dist/docs
+          publish_dir: ./dist/docs/browser
           github_token: ${{ secrets.GITHUB_TOKEN }}
