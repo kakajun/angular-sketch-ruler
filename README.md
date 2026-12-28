@@ -471,10 +471,10 @@ pnpm lint:check
 
 ### QQ 技术交流群
 
-<a target="_blank" href="https://qm.qq.com/cgi-bin/qm/qr?k=oqnBX-qn7gkWsdfYQdvNCzYbkeNknuOc&jump_from=webapi&authKey=4YXd2jvmWYU0cN8zUky5DoCD6kz+fjUyWv782GLUjDEIHctXYviSXD/pbqxm/ZDD"><img border="0" src="https://github.com/kakajun/vue3-sketch-ruler/blob/main/packages/docs/src/assets/group.png" alt="angular-sketch-ruler" title="点击这里加入QQ群640166628"></a>
+<a target="_blank" href="https://qm.qq.com/cgi-bin/qm/qr?k=oqnBX-qn7gkWsdfYQdvNCzYbkeNknuOc&jump_from=webapi&authKey=4YXd2jvmWYU0cN8zUky5DoCD6kz+fjUyWv782GLUjDEIHctXYviSXD/pbqxm/ZDD"><img border="0" src="https://raw.githubusercontent.com/kakajun/vue3-sketch-ruler/master/packages/docs/src/assets/group.png" alt="angular-sketch-ruler" title="点击这里加入QQ群640166628"></a>
 
 <div align=center>
-<img src="https://github.com/kakajun/vue3-sketch-ruler/blob/main/packages/docs/src/assets/qq.png" width="243" height="287">
+<img src="https://raw.githubusercontent.com/kakajun/vue3-sketch-ruler/master/packages/docs/src/assets/qq.png" width="243" height="287">
 </div>
 
 ## 最后
