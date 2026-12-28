@@ -5,7 +5,7 @@
 [![](https://img.shields.io/npm/v/angular-sketch-ruler.svg)](https://www.npmjs.com/package/angular-sketch-ruler) [![build status](https://github.com/kakajun/angular-sketch-ruler/actions/workflows/gh-pages.yml/badge.svg?branch=main)](https://github.com/kakajun/angular-sketch-ruler/actions/workflows/gh-pages.yml)
 
 <div align=center>
-<img src="https://github.com/kakajun/angular-sketch-ruler/blob/main/packages/docs/public/assets/logo.png" width="392" height="300">
+<img src="https://raw.githubusercontent.com/kakajun/angular-sketch-ruler/main/packages/docs/public/logo.png" width="392" height="300">
 </div>
 
 ## 🚀 Features
